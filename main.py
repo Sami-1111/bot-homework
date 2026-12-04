@@ -3,6 +3,12 @@ import logging
 from aiogram.types import BotCommand
 from handlers import commands, echo, fsm_add_products, fsm_add_movie
 from config import bot, dp
+from database import db
+
+
+async def on_startup():
+    await db.init_db()  
+    await bot.send_message(chat_id=5250327839, text="Бот включен!") 
 
 
 dp.include_router(router=commands.router_commands)
