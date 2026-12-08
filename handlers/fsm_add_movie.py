@@ -3,6 +3,7 @@ from aiogram.types import Message
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
+from database import db
 
 
 router_fsm = Router()
@@ -58,4 +59,9 @@ async def add_rating(message: Message, state: FSMContext):
         f"Оценка - {data['rating']}/10"
     )
 
+    await db.add_product(name=data['name'],price=data['price'],description=data['description'],photo=data['photo'])
+        
+
+    await main_db.add_movie( name=data['name'], genre=data['genre'],rating=data['rating'])
+    
     await state.clear()
