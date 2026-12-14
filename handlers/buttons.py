@@ -31,13 +31,18 @@ def product_actions(product_id):
     return InlineKeyboardMarkup(
         inline_keyboard=[
             [InlineKeyboardButton(text='редактировать', callback_data=f'edit:{product_id}')]
-        ]
-    )
+        ])
 
 edit_fields = InlineKeyboardMarkup(
     inline_keyboard=[
         [InlineKeyboardButton(text='название', callback_data='field_name')],
         [InlineKeyboardButton(text='цена', callback_data='field_price')],
         [InlineKeyboardButton(text='описание', callback_data='field_description')],
-        [InlineKeyboardButton(text='категория', callback_data='field_category')]  ]
-)
+        [InlineKeyboardButton(text='категория', callback_data='field_category')]  ])
+
+
+def delete_confirm(product_id):
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [ InlineKeyboardButton(text="Да, удалить",callback_data=f"confirm_delete:{product_id}" ),
+                InlineKeyboardButton(text="Отмена",callback_data="cancel_delete")]])

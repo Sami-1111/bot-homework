@@ -44,6 +44,7 @@ async def menu(message: Message):
         "/menu — список команд\n"
         "/mem — отправить картинку\n"
         "/add_movie — добавить фильм\n"
+        "/products — список товаров\n"
         "/movies — список фильмов"
     )
 
@@ -79,5 +80,36 @@ async def show_movies(message: Message):
             f"Название: {movie[1]}\n"
             f"Жанр: {movie[2]}\n"
             f"Описание: {movie[3]}\n"
-            f"Оценка: {movie[4]}/10"
-        )
+            f"Оценка: {movie[4]}/10")
+
+# Запрос подтверждения удаления
+@router_commands.callback_query(F.data.startswith("delete:"))
+async def ask_delete(call: CallbackQuery):
+    product_id = call.data.split(":")[1]
+
+    await call.message.answer(
+        f"Вы действительно хотите удалить товар с артикулом {product_id}?",
+        reply_markup=buttons.delete_confirm(product_id))
+
+    await call.answer()
+
+
+# Подтверждение удаления
+@router_commands.callback_query(F.data.startswith("confirm_delete:"))
+async def confirm_delete(call: CallbackQuery):
+    product_id = call.data.split(":")[1]
+
+    await db.delete_product_db(product_id)
+
+    await call.message.answer(
+        f"Товар с артикулом {product_id} удалён.")
+
+    await call.answer()
+
+
+# Отмена удаления
+@router_commands.callback_query(F.data == "cancel_delete")
+async def cancel_delete(call: CallbackQuery):
+    await call.message.answer("Удаление отменено.")
+
+    await call.answer()

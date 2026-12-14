@@ -70,3 +70,14 @@ FROM movies
 INNER JOIN movie_details
 ON movies.id = movie_details.movie_id
 """
+
+
+delete_product = """
+DELETE FROM products
+WHERE product_id = ?
+"""
+
+delete_product_detail = """
+DELETE FROM products_detail
+WHERE product_id = ?
+"""

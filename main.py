@@ -24,10 +24,13 @@ dp.startup.register(on_startup)
 
 async def main():
     await bot.set_my_commands([
-        BotCommand(command="start", description="Запустить бота"),
-        BotCommand(command="mem", description="Получить фото"),
-        BotCommand(command="add_movie", description="Добавить фильм")
-    ])
+    BotCommand(command="start", description="Запустить бота"),
+    BotCommand(command="mem", description="Получить фото"),
+    BotCommand(command="add_product", description="Добавить товар"),
+    BotCommand(command="products", description="Список товаров"),
+    BotCommand(command="add_movie", description="Добавить фильм"),
+    BotCommand(command="movies", description="Список фильмов")])
+    
 
     await dp.start_polling(bot)
 
