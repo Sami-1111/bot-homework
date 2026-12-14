@@ -12,6 +12,7 @@ router_fsm = Router()
 class AddMovie(StatesGroup):
     name = State()
     genre = State()
+    description = State() 
     rating = State()
 
 
@@ -31,6 +32,13 @@ async def add_name(message: Message, state: FSMContext):
 @router_fsm.message(AddMovie.genre)
 async def add_genre(message: Message, state: FSMContext):
     await state.update_data(genre=message.text)
+    await message.answer("Введите описание фильма:")
+    await state.set_state(AddMovie.description)
+
+
+@router_fsm.message(AddMovie.description)
+async def add_description(message: Message, state: FSMContext):
+    await state.update_data(description=message.text)
     await message.answer("Введите оценку фильма от 1 до 10:")
     await state.set_state(AddMovie.rating)
 
@@ -52,16 +60,23 @@ async def add_rating(message: Message, state: FSMContext):
 
     data = await state.get_data()
 
-    await message.answer(
-        f"Фильм добавлен!\n"
-        f"Название - {data['name']}\n"
-        f"Жанр - {data['genre']}\n"
-        f"Оценка - {data['rating']}/10"
+    movie_id = await db.add_movie(
+        data['name'],
+        data['genre']
     )
 
-    await db.add_product(name=data['name'],price=data['price'],description=data['description'],photo=data['photo'])
-        
+    await db.add_movie_detail(
+        data['description'],
+        data['rating'],
+        movie_id
+    )
 
-    await main_db.add_movie( name=data['name'], genre=data['genre'],rating=data['rating'])
-    
+    await message.answer(
+        f"Фильм добавлен!\n"
+        f"Название: {data['name']}\n"
+        f"Жанр: {data['genre']}\n"
+        f"Описание: {data['description']}\n"
+        f"Оценка: {data['rating']}/10"
+    )
+
     await state.clear()

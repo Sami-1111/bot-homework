@@ -5,9 +5,10 @@ path_db = "database/database.db"
 
 async def init_db():
     async with aiosqlite.connect(path_db) as conn:
-        await conn.execute(queries.table_products)
+        await conn.execute(queries.table_movies)
+        await conn.execute(queries.table_movie_details)
         await conn.commit()
-        print("база данных создана")
+        print("База данных создана")
 
 
 async def add_product(name, price, description, photo):
@@ -17,16 +18,44 @@ async def add_product(name, price, description, photo):
 
 
 
-async def create_movie_table():
+async def add_movie(name, genre):
     async with aiosqlite.connect(path_db) as conn:
-        await conn.execute(queries.table_movies)
+        cursor = await conn.execute(
+            queries.insert_movie,
+            (name, genre)
+        )
+        movie_id = cursor.lastrowid
         await conn.commit()
-        print("Таблица фильмов создана")
+        return movie_id
 
-async def add_movie(name, genre, rating):
+
+async def update_product_db(field, value, product_id):
+    if field in ['name', 'price']:
+        table = 'products'
+    elif field in ['description', 'category']:
+        table = 'products_detail'
+    else:
+        # print('Нет таблицы для вашего поля ' + field)
+        print(f'Нет таблицы для вашего поля {field}')
+        return
+
+    query = queries.update_product.format(table=table, field=field)
+
+    async with aiosqlite.connect(path_db) as conn:
+        await conn.execute(query, (value, product_id))
+        await conn.commit()
+
+async def add_movie_detail(description, rating, movie_id):
     async with aiosqlite.connect(path_db) as conn:
         await conn.execute(
-            queries.insert_movie,
-            (name, genre, rating)
+            queries.insert_movie_detail,
+            (description, rating, movie_id)
         )
         await conn.commit()
+
+
+async def get_movies():
+    async with aiosqlite.connect(path_db) as conn:
+        cursor = await conn.execute(queries.get_movies)
+        movies = await cursor.fetchall()
+        return movies

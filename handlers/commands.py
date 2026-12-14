@@ -3,6 +3,7 @@ from aiogram.types import Message, FSInputFile, CallbackQuery
 from aiogram.filters import Command
 from config import bot
 from handlers import buttons
+from database import db
 
 router_commands = Router()
 
@@ -42,7 +43,8 @@ async def menu(message: Message):
         "/start — запуск бота\n"
         "/menu — список команд\n"
         "/mem — отправить картинку\n"
-        "/add_product — добавить продукт"
+        "/add_movie — добавить фильм\n"
+        "/movies — список фильмов"
     )
 
 
@@ -54,3 +56,28 @@ async def about(callback: CallbackQuery):
         "У нас уютная атмосфера и приятное обслуживание."
     )
     await callback.answer()
+
+@router_commands.message(Command('products'))
+async def get_products(message: Message):
+    products = await db.get_products_db()
+
+    for name, price, description, category, product_id, photo in products:
+        await message.answer_photo(photo=photo, 
+                                   caption=f"Название - {name} \nЦена - {price} \nОписание - {description} \nКатегория - {category} \nАртикул - {product_id}", 
+                                   reply_markup=buttons.product_actions(product_id=product_id))
+
+@router_commands.message(Command("movies"))
+async def show_movies(message: Message):
+    movies = await db.get_movies()
+
+    if not movies:
+        await message.answer("Список фильмов пуст.")
+        return
+
+    for movie in movies:
+        await message.answer(
+            f"Название: {movie[1]}\n"
+            f"Жанр: {movie[2]}\n"
+            f"Описание: {movie[3]}\n"
+            f"Оценка: {movie[4]}/10"
+        )

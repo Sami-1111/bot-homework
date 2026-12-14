@@ -8,13 +8,13 @@ from database import db
 
 async def on_startup():
     await db.init_db()  
-    await db.create_movie_table()
     await bot.send_message(chat_id=5250327839, text="Бот включен!") 
 
 
 dp.include_router(router=commands.router_commands)
 dp.include_router(router=fsm_add_products.router_fsm)
 dp.include_router(router=fsm_add_movie.router_fsm)
+
 
 # Эхо
 dp.include_router(router=echo.router_echo)

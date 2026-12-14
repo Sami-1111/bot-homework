@@ -24,3 +24,20 @@ about_inline = InlineKeyboardMarkup(
         [InlineKeyboardButton(text='О нас', callback_data='about')]
     ]
 )
+
+
+
+def product_actions(product_id):
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text='редактировать', callback_data=f'edit:{product_id}')]
+        ]
+    )
+
+edit_fields = InlineKeyboardMarkup(
+    inline_keyboard=[
+        [InlineKeyboardButton(text='название', callback_data='field_name')],
+        [InlineKeyboardButton(text='цена', callback_data='field_price')],
+        [InlineKeyboardButton(text='описание', callback_data='field_description')],
+        [InlineKeyboardButton(text='категория', callback_data='field_category')]  ]
+)
