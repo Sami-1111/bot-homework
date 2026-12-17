@@ -18,8 +18,13 @@ class AddProduct(StatesGroup):
 
 @router_fsm.message(Command("add_product"))
 async def start_fsm(message: Message, state: FSMContext):
-    await message.answer("Введите название товара:")
-    await state.set_state(AddProduct.name)
+    check = await db.is_staff_db(user_id=message.from_user.id)
+
+    if check:
+        await message.answer("введите название товара:")
+        await state.set_state(AddProduct.name)
+    else:
+        await message.answer("увас нет доступа!")
 
 
 @router_fsm.message(AddProduct.name)
@@ -68,6 +73,6 @@ async def add_product_id(message: Message, state: FSMContext):
         caption=f"Название - {data['name']} \nЦена - {data['price']} \nОписание - {data['description']} \nКатегория - {data['category']} \nАртикул - {data['product_id']}"
     )
 
-    await db.add_product_db(name=data['name'], price=data['price'], description=data['description'], photo=data['photo'], category=data['category'], product_id=data['product_id'])
+    await db.add_product(name=data['name'], price=data['price'], description=data['description'], photo=data['photo'], category=data['category'], product_id=data['product_id'])
 
     await state.clear()

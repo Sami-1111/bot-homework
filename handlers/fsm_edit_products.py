@@ -12,14 +12,21 @@ class EditProducts(StatesGroup):
 
 router_fsm_edit = Router()
 
+
 @router_fsm_edit.callback_query(F.data.startswith('edit:'))
 async def edit_start(call: CallbackQuery, state: FSMContext):
-    product_id = call.data.split(':')[1]
-    print(product_id)
-    await state.update_data(product_id=product_id)
-    await call.message.answer('Что меняем?', reply_markup=buttons.edit_fields)
-    await call.answer()
-    await state.set_state(EditProducts.field)
+    check = await db.is_staff_db(user_id=call.from_user.id)
+
+    if check:
+        product_id = call.data.split(':')[1]
+        print(product_id)
+        await state.update_data(product_id=product_id)
+        await call.message.answer('Что меняем?', reply_markup=buttons.edit_fields)
+        await call.answer()
+        await state.set_state(EditProducts.field)
+    else:
+        await call.answer("у вас нет доступа!", show_alert=True)
+
 
 # field_name
 # name
@@ -41,6 +48,6 @@ async def edit_save(message: Message, state: FSMContext):
         await message.answer('Цена должна быть числом. Попробуйте еще раз')
         return
     else:
-        # сохранение в бд
+        await db.update_product_db(field=data['field'], value=message.text, product_id=data['product_id'])
         await message.answer('товар обновлен')
         await state.clear()

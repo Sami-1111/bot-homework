@@ -31,7 +31,8 @@ def product_actions(product_id):
     return InlineKeyboardMarkup(
         inline_keyboard=[
             [InlineKeyboardButton(text='редактировать', callback_data=f'edit:{product_id}')]
-        ])
+            [InlineKeyboardButton(text='Удалить',callback_data=f'delete:{product_id}') ]])
+
 
 edit_fields = InlineKeyboardMarkup(
     inline_keyboard=[
